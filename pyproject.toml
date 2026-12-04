@@ -2,6 +2,14 @@
 name = "pneumovision"
 version = "0.1.0"
 requires-python = "==3.12.*"
+# Same pins as requirements.txt: Vercel installs from this file when it is present.
+dependencies = [
+    "fastapi==0.165.1",
+    "python-multipart==0.0.34",
+    "onnxruntime==1.32.0",
+    "pillow==13.0.0",
+    "numpy==2.5.5",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

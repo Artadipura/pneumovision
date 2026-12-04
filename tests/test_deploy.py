@@ -68,3 +68,11 @@ def test_python_version_is_pinned_to_a_vercel_runtime() -> None:
     pinned = (REPO_ROOT / ".python-version").read_text(encoding="utf-8").strip()
     assert pinned == "3.12"
     assert f'requires-python = "=={pinned}.*"' in (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+
+
+def test_pyproject_declares_the_same_runtime_dependencies() -> None:
+    import tomllib
+
+    project = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    lines = (REPO_ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines()
+    assert sorted(project["dependencies"]) == sorted(line.strip() for line in lines if line.strip())
