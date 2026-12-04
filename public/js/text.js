@@ -81,8 +81,3 @@ export const NAV_TEXT = {
   open: "Buka menu",
   close: "Tutup menu",
 };
-
-export const LUNGS_TEXT = {
-  pause: "Jeda animasi",
-  play: "Putar animasi",
-};

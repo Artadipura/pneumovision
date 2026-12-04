@@ -620,39 +620,6 @@ img {
   height: auto;
 }
 
-.lungs figcaption {
-  margin-top: 0.75rem;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  text-align: center;
-}
-
-.lungs-toggle {
-  position: absolute;
-  right: 1rem;
-  bottom: 1rem;
-  min-height: 32px;
-  padding: 0.25rem 0.75rem;
-  border: 1px solid rgba(166, 217, 200, 0.32);
-  border-radius: 999px;
-  background: rgba(16, 38, 48, 0.6);
-  color: var(--on-navy-muted);
-  font: inherit;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
-}
-
-.lungs-toggle:hover {
-  background: rgba(112, 185, 172, 0.2);
-  color: var(--on-navy);
-}
-
-.lungs-toggle:focus-visible {
-  outline-color: var(--mint);
-}
-
 .depth-far,
 .depth-mid,
 .depth-near {
