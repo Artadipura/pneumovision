@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PneumoVision, demo riset rontgen dada anak</title>
+  <meta name="description" content="Demo riset yang mengelompokkan rontgen dada anak ke tiga tingkat risiko pneumonia, lengkap dengan peta perhatian model dan keterbatasannya. Bukan alat diagnosis.">
+  <meta name="theme-color" content="#142d38">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/plus-jakarta-sans-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/motion.js"></script>
+  <script type="module" src="js/nav.js"></script>
+  <script type="module" src="js/lungs.js"></script>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <!-- The mark takes currentColor from each <use>: teal on light surfaces, mint on navy. -->
+    <symbol id="lung-mark" viewBox="0 0 32 32">
+      <g fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+        <path d="M14 12c-3.5-1-8 4-8.5 10.5-.3 3.5 2 5.3 5 4.5 2.3-.6 3.5-2.2 3.5-4.5Z"/>
+        <path d="M18 12c3.5-1 8 4 8.5 10.5.3 3.5-2 5.3-5 4.5-2.3-.6-3.5-2.2-3.5-4.5Z"/>
+      </g>
+      <path d="M16 4v11m0 0-3 3.5m3-3.5 3 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </svg>
+
+  <!-- Decorative intro: never focusable, hidden from assistive tech, and gone after about 1.3 s. -->
+  <div class="splash" aria-hidden="true">
+    <div class="splash-inner">
+      <svg class="logo-mark splash-mark" focusable="false"><use href="#lung-mark"/></svg>
+      <p class="wordmark splash-wordmark"><span class="wordmark-strong">Pneumo</span>Vision</p>
+    </div>
+  </div>
+
+  <a class="skip-link" href="#main">Langsung ke konten</a>
+
+  <div id="top" class="scroll-sentinel" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <h1 class="brand"><a class="brand-link" href="#top"><svg class="logo-mark" aria-hidden="true" focusable="false"><use href="#lung-mark"/></svg><span class="wordmark"><span class="wordmark-strong">Pneumo</span>Vision</span></a></h1>
+      <nav class="site-nav" aria-label="Navigasi bagian">
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Buka menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="bar-top" d="M4 7h16"/><path class="bar-mid" d="M4 12h16"/><path class="bar-bottom" d="M4 17h16"/></svg>
+        </button>
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="#unggah">Unggah</a></li>
+          <li><a href="#result">Hasil</a></li>
+          <li><a href="#keterbatasan">Keterbatasan</a></li>
+          <li><a href="#evaluasi">Evaluasi</a></li>
+        </ul>
+      </nav>
+      <a class="button nav-cta" href="#unggah">Unggah rontgen</a>
+    </div>
+    <div class="dummy-banner" id="dummy-banner" role="alert" hidden>
+      <div class="container">
+        <strong>Server sedang memakai model dummy untuk pengujian.</strong>
+        Hasil di halaman ini tidak berasal dari model terlatih dan tidak bermakna.
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="hero-title" id="hero-title">Demo riset untuk mengelompokkan risiko pneumonia dari rontgen dada anak.</p>
+          <div class="intro">
+        <p>PneumoVision dibuat untuk mahasiswa, praktisi machine learning, dan siapa saja yang ingin melihat cara kerja model AI pada rontgen dada, termasuk kapan model itu bisa salah.</p>
+        <p>Pneumonia adalah infeksi yang membuat kantung udara di paru meradang dan terisi cairan. Penyakit ini termasuk penyebab utama kematian anak di bawah lima tahun. Membaca rontgen dada butuh dokter radiologi, dan dokter radiologi tidak selalu ada di luar rumah sakit besar.</p>
+        <p>Model yang dipakai adalah ResNet18, jaringan saraf yang dilatih dengan rontgen dada anak usia 1 sampai 5 tahun.</p>
+      </div>
+          <div class="hero-actions">
+            <a class="button" href="#unggah">Mulai unggah</a>
+            <a class="hero-link" href="#keterbatasan">Lihat keterbatasan</a>
+          </div>
+        </div>
+
+        <figure class="lungs" id="lungs">
+          <div class="lungs-panel">
+            <svg class="lungs-svg" viewBox="0 0 400 440" role="group" aria-label="Ilustrasi paru-paru dan saluran napas">
+              <defs>
+                <pattern id="lungs-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M20 0H0V20" fill="none" stroke="#70b9ac" stroke-opacity="0.08"/>
+                </pattern>
+                <radialGradient id="lungs-glow" cx="0.5" cy="0.55" r="0.5">
+                  <stop offset="0" stop-color="#2e8b82" stop-opacity="0.35"/>
+                  <stop offset="1" stop-color="#2e8b82" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="lung-fill" cx="0.42" cy="0.38" r="0.75">
+                  <stop offset="0" stop-color="#a6d9c8" stop-opacity="0.42"/>
+                  <stop offset="0.6" stop-color="#70b9ac" stop-opacity="0.16"/>
+                  <stop offset="1" stop-color="#2e8b82" stop-opacity="0.05"/>
+                </radialGradient>
+                <linearGradient id="lung-sheen" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#ffffff" stop-opacity="0.38"/>
+                  <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="lungs-scan-fill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#a6d9c8" stop-opacity="0"/>
+                  <stop offset="0.85" stop-color="#a6d9c8" stop-opacity="0.12"/>
+                  <stop offset="1" stop-color="#a6d9c8" stop-opacity="0.6"/>
+                </linearGradient>
+              </defs>
+
+              <g class="depth-far">
+                <rect x="-40" y="-40" width="480" height="520" fill="url(#lungs-grid)"/>
+                <ellipse cx="200" cy="270" rx="190" ry="170" fill="url(#lungs-glow)"/>
+                <text class="film-marker" x="24" y="36">R</text>
+                <text class="film-marker" x="364" y="36">L</text>
+              </g>
+
+              <g class="depth-mid lungs-ribs">
+            <path class="rib" d="M196 128 C160 110 104 116 70 150"/>
+            <path class="rib" d="M196 164 C160 146 104 152 70 186"/>
+            <path class="rib" d="M196 200 C160 182 104 188 70 222"/>
+            <path class="rib" d="M196 236 C160 218 104 224 70 258"/>
+            <path class="rib" d="M196 272 C160 254 104 260 70 294"/>
+            <path class="rib" d="M196 308 C160 290 104 296 70 330"/>
+            <path class="rib" d="M196 344 C160 326 104 332 70 366"/>
+            <path class="rib" d="M196 380 C160 362 104 368 70 402"/>
+                <g transform="translate(400 0) scale(-1 1)">
+            <path class="rib" d="M196 128 C160 110 104 116 70 150"/>
+            <path class="rib" d="M196 164 C160 146 104 152 70 186"/>
+            <path class="rib" d="M196 200 C160 182 104 188 70 222"/>
+            <path class="rib" d="M196 236 C160 218 104 224 70 258"/>
+            <path class="rib" d="M196 272 C160 254 104 260 70 294"/>
+            <path class="rib" d="M196 308 C160 290 104 296 70 330"/>
+            <path class="rib" d="M196 344 C160 326 104 332 70 366"/>
+            <path class="rib" d="M196 380 C160 362 104 368 70 402"/>
+                </g>
+              </g>
+
+              <g class="depth-near">
+                <g class="lungs-breath">
+                  <g class="part" tabindex="0" role="img" aria-label="Paru kanan">
+                    <path class="lung-lobe" pathLength="1" d="M186 118 C160 104 112 128 92 196 C74 258 70 330 84 372 C96 404 132 412 160 398 C180 388 188 366 188 340 L188 176 C188 150 190 128 186 118 Z"/>
+                    <ellipse class="lung-sheen" cx="128" cy="190" rx="26" ry="60" transform="rotate(18 128 190)"/>
+              <g class="part-label" transform="translate(18 104)">
+                <rect x="0" y="-15" width="94" height="24" rx="12"/>
+                <text x="10" y="1">Paru kanan</text>
+              </g>
+                  </g>
+                  <g class="part" tabindex="0" role="img" aria-label="Paru kiri">
+                    <path class="lung-lobe" pathLength="1" d="M214 118 C240 104 288 128 308 196 C326 258 330 330 316 372 C304 404 268 412 242 400 C226 392 218 378 220 362 C236 356 244 336 238 316 C232 300 222 292 214 290 L212 176 C212 150 210 128 214 118 Z"/>
+                    <ellipse class="lung-sheen" cx="272" cy="190" rx="22" ry="54" transform="rotate(-18 272 190)"/>
+              <g class="part-label" transform="translate(300 104)">
+                <rect x="0" y="-15" width="87" height="24" rx="12"/>
+                <text x="10" y="1">Paru kiri</text>
+              </g>
+                  </g>
+                  <g class="part" tabindex="0" role="img" aria-label="Bronkus">
+                <path class="bronchus bronchus-main" style="--i:0" pathLength="1" d="M200 168 C192 180 180 188 166 196"/>
+                <path class="bronchus bronchus-main" style="--i:1" pathLength="1" d="M178 189 C166 176 148 166 126 164"/>
+                <path class="bronchus" style="--i:2" pathLength="1" d="M126 164 L108 176"/>
+                <path class="bronchus" style="--i:3" pathLength="1" d="M126 164 L118 144"/>
+                <path class="bronchus bronchus-main" style="--i:4" pathLength="1" d="M166 196 C150 220 134 246 120 280"/>
+                <path class="bronchus" style="--i:5" pathLength="1" d="M120 280 L100 300"/>
+                <path class="bronchus" style="--i:6" pathLength="1" d="M120 280 L124 312"/>
+                <path class="bronchus bronchus-main" style="--i:7" pathLength="1" d="M166 196 C162 236 158 280 150 330"/>
+                <path class="bronchus" style="--i:8" pathLength="1" d="M150 330 L128 356"/>
+                <path class="bronchus" style="--i:9" pathLength="1" d="M150 330 L162 366"/>
+                <path class="bronchus" style="--i:10" pathLength="1" d="M160 250 L140 262"/>
+                <path class="bronchus" style="--i:11" pathLength="1" d="M155 300 L176 316"/>
+                    <g transform="translate(400 0) scale(-1 1)">
+                <path class="bronchus bronchus-main" style="--i:0" pathLength="1" d="M200 168 C192 180 180 188 166 196"/>
+                <path class="bronchus bronchus-main" style="--i:1" pathLength="1" d="M178 189 C166 176 148 166 126 164"/>
+                <path class="bronchus" style="--i:2" pathLength="1" d="M126 164 L108 176"/>
+                <path class="bronchus" style="--i:3" pathLength="1" d="M126 164 L118 144"/>
+                <path class="bronchus bronchus-main" style="--i:4" pathLength="1" d="M166 196 C150 220 134 246 120 280"/>
+                <path class="bronchus" style="--i:5" pathLength="1" d="M120 280 L100 300"/>
+                <path class="bronchus" style="--i:6" pathLength="1" d="M120 280 L124 312"/>
+                <path class="bronchus bronchus-main" style="--i:7" pathLength="1" d="M166 196 C162 236 158 280 150 330"/>
+                <path class="bronchus" style="--i:8" pathLength="1" d="M150 330 L128 356"/>
+                <path class="bronchus" style="--i:9" pathLength="1" d="M150 330 L162 366"/>
+                <path class="bronchus" style="--i:10" pathLength="1" d="M160 250 L140 262"/>
+                <path class="bronchus" style="--i:11" pathLength="1" d="M155 300 L176 316"/>
+                    </g>
+              <g class="part-label" transform="translate(248 226)">
+                <rect x="0" y="-15" width="72" height="24" rx="12"/>
+                <text x="10" y="1">Bronkus</text>
+              </g>
+                  </g>
+                </g>
+                <g class="part" tabindex="0" role="img" aria-label="Trakea">
+                  <rect class="trachea" x="191" y="44" width="18" height="126" rx="9"/>
+              <path class="trachea-ring" d="M191 56 h18"/>
+              <path class="trachea-ring" d="M191 68 h18"/>
+              <path class="trachea-ring" d="M191 80 h18"/>
+              <path class="trachea-ring" d="M191 92 h18"/>
+              <path class="trachea-ring" d="M191 104 h18"/>
+              <path class="trachea-ring" d="M191 116 h18"/>
+              <path class="trachea-ring" d="M191 128 h18"/>
+              <path class="trachea-ring" d="M191 140 h18"/>
+              <path class="trachea-ring" d="M191 152 h18"/>
+              <path class="trachea-ring" d="M191 164 h18"/>
+              <g class="part-label" transform="translate(220 74)">
+                <rect x="0" y="-15" width="64" height="24" rx="12"/>
+                <text x="10" y="1">Trakea</text>
+              </g>
+                </g>
+              </g>
+
+              <g class="airflow" aria-hidden="true">
+          <circle r="3">
+            <animateMotion dur="5s" begin="0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.45;1" path="M200 44 L200 168 C192 180 180 188 166 196 C162 236 158 280 150 330"/>
+            <animate attributeName="opacity" dur="5s" begin="0s" repeatCount="indefinite" values="0;0.9;0.9;0;0" keyTimes="0;0.08;0.4;0.46;1"/>
+          </circle>
+          <circle r="3">
+            <animateMotion dur="5s" begin="0.4s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.45;1" path="M200 44 L200 168 C208 180 220 188 234 196 C238 236 242 280 250 330"/>
+            <animate attributeName="opacity" dur="5s" begin="0.4s" repeatCount="indefinite" values="0;0.9;0.9;0;0" keyTimes="0;0.08;0.4;0.46;1"/>
+          </circle>
+          <circle r="3">
+            <animateMotion dur="5s" begin="0.8s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.45;1" path="M200 44 L200 168 C192 180 180 188 178 189 C166 176 148 166 126 164"/>
+            <animate attributeName="opacity" dur="5s" begin="0.8s" repeatCount="indefinite" values="0;0.9;0.9;0;0" keyTimes="0;0.08;0.4;0.46;1"/>
+          </circle>
+          <circle r="3">
+            <animateMotion dur="5s" begin="1.2s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.45;1" path="M200 44 L200 168 C208 180 220 188 222 189 C234 176 252 166 274 164"/>
+            <animate attributeName="opacity" dur="5s" begin="1.2s" repeatCount="indefinite" values="0;0.9;0.9;0;0" keyTimes="0;0.08;0.4;0.46;1"/>
+          </circle>
+              </g>
+
+              <rect class="lungs-scan" x="0" y="-80" width="400" height="80" fill="url(#lungs-scan-fill)" aria-hidden="true"/>
+            </svg>
+            <button class="lungs-toggle" id="lungs-toggle" type="button">Jeda animasi</button>
+          </div>
+          <figcaption>Ilustrasi saluran napas, bukan hasil model.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <div class="container layout">
+    <section class="card upload-card" id="unggah" aria-labelledby="upload-title" data-reveal>
+      <p class="eyebrow">01 Unggah</p>
+      <h2 id="upload-title">Unggah rontgen dada</h2>
+      <div class="dropzone" id="dropzone">
+        <svg class="dropzone-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 15V4m0 0-4 4m4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/>
+        </svg>
+        <input class="file-input" type="file" id="file-input" name="file" accept="image/jpeg,image/png" aria-describedby="file-hint">
+        <label class="button" for="file-input">Pilih gambar</label>
+        <p class="dropzone-alt">atau seret gambar ke kotak ini</p>
+        <p class="hint" id="file-hint">JPEG atau PNG, maksimal 4 MB. Gunakan rontgen dada tampak depan dari anak usia 1 sampai 5 tahun. Gambar hanya diproses di memori dan tidak disimpan.</p>
+      </div>
+      <figure class="preview" id="preview" hidden>
+        <img id="preview-img" alt="Pratinjau gambar yang dipilih" width="224" height="224">
+        <figcaption id="preview-name"></figcaption>
+      </figure>
+    </section>
+
+    <section class="card result-card" id="result" aria-labelledby="result-title" data-reveal>
+      <p class="eyebrow">02 Hasil</p>
+      <h2 id="result-title" tabindex="-1">Hasil</h2>
+
+      <div id="result-status" class="status" aria-live="polite">
+        <p id="status-text">Hasil akan muncul di sini setelah Anda memilih gambar.</p>
+      </div>
+
+      <div id="result-error" class="alert" role="alert" hidden></div>
+
+      <div id="result-body" hidden>
+        <div class="band" id="band" data-band="">
+          <div class="band-meter" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <p class="band-level" id="band-level"></p>
+          <p class="band-label" id="band-label"></p>
+        </div>
+        <p class="observed" id="observed-rate"></p>
+        <p class="note">Angka ini menggambarkan kelompok gambar di data uji, bukan peluang pneumonia untuk gambar Anda.</p>
+
+        <figure class="cam">
+          <img id="cam-image" alt="" width="224" height="224">
+          <figcaption id="cam-caption"></figcaption>
+        </figure>
+        <button class="button button-secondary" type="button" id="cam-toggle" aria-pressed="true">Tampilkan peta perhatian</button>
+
+        <p class="why"><a href="#keterbatasan">Baca kenapa hasil ini bisa salah</a></p>
+      </div>
+
+      <div class="result-note" id="result-note" role="note">
+        <svg class="result-note-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-6h2v6Zm0-8h-2V7h2v2Z"/>
+        </svg>
+        <p>Hasil ini dihasilkan dari analisis pola visual oleh model AI, dilatih khusus pada rontgen dada anak usia 1–5 tahun. Untuk kepastian, konsultasikan ke dokter.</p>
+      </div>
+    </section>
+
+    <section class="card wide disclaimer" id="keterbatasan" aria-labelledby="limits-title" data-reveal>
+      <svg class="disclaimer-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M12 3 5 6v5c0 4.5 3 8.3 7 9.5 4-1.2 7-5 7-9.5V6l-7-3Z"/>
+        <path d="m9 12 2 2 4-4"/>
+      </svg>
+      <div>
+        <p class="eyebrow">03 Keterbatasan</p>
+        <h2 id="limits-title" tabindex="-1">Penting untuk diketahui</h2>
+        <p>PneumoVision merupakan demo riset berbasis AI, bukan alat diagnosis medis. Hasil prediksi tidak menggantikan pemeriksaan dan penilaian dokter.</p>
+      </div>
+    </section>
+
+    <section class="card wide" id="evaluasi" aria-labelledby="evaluation-title" data-reveal>
+      <p class="eyebrow">04 Evaluasi</p>
+      <h2 id="evaluation-title">Evaluasi model</h2>
+
+      <div id="model-info-error" class="alert" role="alert" hidden></div>
+      <p class="evaluation-summary" id="evaluation-summary">Memuat ringkasan evaluasi.</p>
+
+      <details class="tech-details">
+        <summary>Lihat detail teknis</summary>
+        <div class="tech-details-body">
+          <h3>Perbandingan empat versi model</h3>
+          <p>ROC-AUC bernilai 0,5 jika model hanya menebak dan 1 jika selalu benar. Versi terakhir di tabel tidak melihat piksel sama sekali, hanya lebar dan tinggi gambar. Nilainya yang tinggi menunjukkan bahwa data ini bisa ditebak dengan benar tanpa melihat paru-paru.</p>
+          <div class="table-wrap">
+            <table id="evaluation-table">
+              <caption>Hasil pada data uji yang tidak dipakai saat pelatihan</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Versi model</th>
+                  <th scope="col">ROC-AUC</th>
+                  <th scope="col">Sensitivitas</th>
+                  <th scope="col">Spesifisitas</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <h3>Arti setiap tingkat hasil</h3>
+          <div class="table-wrap">
+            <table id="bands-table">
+              <caption>Proporsi pneumonia pada data uji untuk setiap tingkat</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Tingkat</th>
+                  <th scope="col">Jumlah gambar</th>
+                  <th scope="col">Benar-benar pneumonia</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <h3>Validasi, cross-fitting, dan catatan lain</h3>
+          <ul class="limitations" id="limitations-list">
+            <li>Memuat catatan.</li>
+          </ul>
+
+          <h3>Ke mana model melihat</h3>
+          <p id="cam-share">Memuat data perhatian model.</p>
+        </div>
+      </details>
+    </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer-brand">
+        <svg class="logo-mark" aria-hidden="true" focusable="false"><use href="#lung-mark"/></svg>
+        <span class="wordmark"><span class="wordmark-strong">Pneumo</span>Vision</span>
+      </p>
+      <p>Sumber data dari Kermany, Zhang, dan Goldbaum, 2018, <cite>Labeled Optical Coherence Tomography (OCT) and Chest X-Ray Images for Classification</cite>, Mendeley Data. Rincian lisensi dan atribusi sedang dikonfirmasi.</p>
+    </div>
+  </footer>
+</body>
+</html>

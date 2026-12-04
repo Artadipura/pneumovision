@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "api/artefacts/{pneumovision.onnx,metadata.json}",
+      "excludeFiles": "{public/**,notebooks/**,tests/**,docs/**,scripts/**,api/artefacts/*.png,api/artefacts/*.csv}"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index" }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "name": "PneumoVision",
+  "variant": "v2",
+  "architecture": "ResNet18, ImageNet-pretrained, full fine-tune",
+  "input": {
+    "size": 224,
+    "crop": {
+      "top": 22,
+      "bottom": 213,
+      "left": 22,
+      "right": 202
+    },
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "steps": [
+      "PIL draft('L', 448x448)",
+      "convert L",
+      "resize 224 bilinear",
+      "crop box",
+      "resize 224 bilinear",
+      "/255",
+      "repeat to 3 channels",
+      "normalize"
+    ]
+  },
+  "outputs": {
+    "logit": "pneumonia logit",
+    "cam": "7x7 class activation map, relu(w·A)"
+  },
+  "bands": {
+    "labels": [
+      "tidak terlihat indikasi",
+      "perlu diperiksa",
+      "indikasi kuat"
+    ],
+    "low": 0.8307315111160278,
+    "high": 0.9983124732971191,
+    "rule": "p<low → band0; low≤p<high → band1; p≥high → band2 (p = sigmoid(logit))",
+    "observed": {
+      "tidak terlihat indikasi": {
+        "n": 194,
+        "pneumonia_rate": 0.041
+      },
+      "perlu diperiksa": {
+        "n": 89,
+        "pneumonia_rate": 0.607
+      },
+      "indikasi kuat": {
+        "n": 341,
+        "pneumonia_rate": 0.962
+      }
+    },
+    "method": "sensitivity≥98% / FPR≤5%; observed rates from 2-fold patient-grouped cross-fit on test"
+  },
+  "calibration": {
+    "type": "platt",
+    "a": 0.7182538761569942,
+    "b": -2.810584371192663,
+    "ece_raw": 0.12048648143760288,
+    "ece_platt": 0.03228155129185789
+  },
+  "evaluation": {
+    "v1": {
+      "threshold": 0.9256342649459839,
+      "roc_auc": 0.9580703484549637,
+      "pr_auc": 0.9609686454467266,
+      "sensitivity": 0.9641025641025641,
+      "specificity": 0.811965811965812,
+      "brier": 0.09431816175792192,
+      "tn": 190.0,
+      "fp": 44.0,
+      "fn": 14.0,
+      "tp": 376.0
+    },
+    "v2": {
+      "threshold": 0.915808916091919,
+      "roc_auc": 0.9668255533640149,
+      "pr_auc": 0.9729331276503078,
+      "sensitivity": 0.9794871794871794,
+      "specificity": 0.782051282051282,
+      "brier": 0.11037160702664803,
+      "tn": 183.0,
+      "fp": 51.0,
+      "fn": 8.0,
+      "tp": 382.0
+    },
+    "v1 (edges masked)": {
+      "threshold": 0.9256342649459839,
+      "roc_auc": 0.9025147928994083,
+      "pr_auc": 0.914891522108152,
+      "sensitivity": 0.9974358974358974,
+      "specificity": 0.43162393162393164,
+      "brier": 0.25064943728777295,
+      "tn": 101.0,
+      "fp": 133.0,
+      "fn": 1.0,
+      "tp": 389.0
+    },
+    "size-only shortcut": {
+      "roc_auc": 0.8801172474249398
+    }
+  },
+  "cam_central_share": {
+    "v1": 0.47244158387184143,
+    "v2": 0.6763138771057129
+  },
+  "limitations": [
+    "Research demo, not a diagnostic device.",
+    "Single-centre pediatric data (ages 1–5, Guangzhou); no external validation.",
+    "Validation AUC ≈ 1 vs lower test AUC: validation shares acquisition with training.",
+    "Image size alone reaches high ROC-AUC; v1 relied on image edges and markers. v2 reduces but does not remove this.",
+    "Bands and calibration are fitted on the reported test set via cross-fitting; run-to-run AUC varies by ~0.015."
+  ]
+}
