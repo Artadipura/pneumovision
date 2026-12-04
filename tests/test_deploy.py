@@ -20,6 +20,15 @@ def test_api_requests_are_rewritten_to_the_fastapi_function() -> None:
     assert (API_DIR / "index.py").is_file()
 
 
+def test_functions_config_targets_the_module_that_defines_the_app() -> None:
+    # The FastAPI preset bundles one entrypoint and ignores api/, so the "functions" key only
+    # matches when the preset is "Other" (framework null).
+    assert "framework" in VERCEL and VERCEL["framework"] is None
+    for pattern in VERCEL["functions"]:
+        source = (REPO_ROOT / pattern).read_text(encoding="utf-8")
+        assert re.search(r"^app = FastAPI\(", source, re.MULTILINE), f"{pattern} must define the FastAPI app"
+
+
 def test_everything_else_is_served_from_public() -> None:
     assert VERCEL["outputDirectory"] == "public"
     assert (REPO_ROOT / "public" / "index.html").is_file()
