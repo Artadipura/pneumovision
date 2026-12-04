@@ -13,41 +13,47 @@
 }
 
 :root {
-  color-scheme: light;
-  --bg: #e7efe8;             /* pale sage */
-  --bg-soft: #dce8de;
-  --surface: #f8faf7;        /* warm white */
-  --text: #1a3038;           /* 13.1:1 on --surface */
-  --muted: #5a6d73;          /* 5.2:1 on --surface, 4.6:1 on --bg; #60747a would fail on --bg */
-  --faint: #89999a;          /* decoration only, never text: 2.8:1 */
-  --border: #d5e1d8;
-  --border-hover: #b5cfc1;
-  --primary: #23716a;        /* darker than brand teal #2e8b82 so text and white-on-teal pass: 5.5:1, 5.8:1 */
-  --primary-hover: #1f665f;
-  --primary-soft: #e3f1eb;
-  --teal: #2e8b82;
+  color-scheme: dark;
+  --bg: #0a1520;             /* deep navy, not black */
+  --bg-soft: #0e1b29;
+  --surface: #13243a;        /* lightest opaque surface; glass cards sit at or below it */
+  --glass: rgba(20, 38, 60, 0.55);
+  --glass-strong: rgba(18, 34, 54, 0.82);
+  --glass-border: rgba(126, 224, 207, 0.16);
+  --glass-border-hover: rgba(126, 224, 207, 0.34);
+  --glass-glow: 0 0 40px -12px rgba(95, 208, 189, 0.28);
+  --text: #e8f1f3;           /* 13.7:1 on --surface, 16.0:1 on --bg */
+  --muted: #a7b8be;          /* 7.6:1 on --surface */
+  --faint: #7c9096;          /* 4.7:1 on --surface, kept for meta only */
+  --border: rgba(166, 217, 200, 0.12);
+  --border-hover: rgba(166, 217, 200, 0.28);
+  --primary: #5fd0bd;        /* 8.4:1 on --surface; buttons carry --on-primary text, 9.2:1 */
+  --primary-hover: #7fdecd;
+  --on-primary: #04201c;
+  --primary-soft: #123a3d;
+  --teal: #4fbfad;
   --teal-soft: #70b9ac;
   --mint: #a6d9c8;
-  --navy: #142d38;
-  --navy-deep: #102630;
+  --navy: #0f2131;
+  --navy-deep: #0a1826;
   --on-navy: #ffffff;
-  --on-navy-muted: #c5d3d6;  /* 9.3:1 on --navy */
-  --on-navy-faint: #9fb2b7;  /* 6.5:1 on --navy */
-  --focus: #23716a;
-  --note-bg: #eef4ef;
-  --error-bg: #fdecea;
-  --error-text: #8c1d18;     /* 8.0:1 on --error-bg */
-  --band-0: #1d7048;         /* 5.8:1 on --surface */
-  --band-1: #8a5100;         /* 6.1:1 on --surface */
-  --band-2: #b3261e;         /* 6.2:1 on --surface */
-  --band-off: #dce5df;
+  --on-navy-muted: #c5d3d6;
+  --on-navy-faint: #9fb2b7;
+  --focus: #7fe0cf;
+  --note-bg: #102033;
+  --error-bg: #3b1519;
+  --error-text: #ffb4ab;     /* 9.5:1 on --error-bg */
+  --band-0: #5fd394;         /* green, 8.4:1 on --surface */
+  --band-1: #f2b14c;         /* amber, 8.3:1 on --surface */
+  --band-2: #ff7d72;         /* red, 6.3:1 on --surface */
+  --band-off: #243649;
   --band-color: var(--text);
   --radius: 16px;
   --radius-panel: 14px;
   --radius-control: 10px;
   --space: 1rem;
-  --shadow: 0 1px 2px rgba(20, 45, 56, 0.04), 0 8px 24px -16px rgba(20, 45, 56, 0.18);
-  --shadow-raised: 0 2px 4px rgba(20, 45, 56, 0.05), 0 16px 32px -16px rgba(20, 45, 56, 0.24);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 40px -20px rgba(0, 0, 0, 0.7);
+  --shadow-raised: 0 2px 4px rgba(0, 0, 0, 0.35), 0 24px 56px -24px rgba(0, 0, 0, 0.8);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --dur-fast: 160ms;
   --dur: 260ms;
@@ -72,7 +78,7 @@ body {
   overflow-x: hidden;
 }
 
-/* Two slow teal light fields behind everything; decoration only. */
+/* Slow teal and indigo light fields behind everything, so the glass cards have depth to blur. */
 body::before {
   content: "";
   position: fixed;
@@ -80,8 +86,9 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(40% 35% at 18% 30%, rgba(112, 185, 172, 0.22), transparent 70%),
-    radial-gradient(35% 40% at 85% 70%, rgba(166, 217, 200, 0.28), transparent 70%);
+    radial-gradient(40% 35% at 15% 25%, rgba(46, 139, 130, 0.22), transparent 70%),
+    radial-gradient(35% 40% at 88% 60%, rgba(70, 92, 180, 0.2), transparent 70%),
+    radial-gradient(30% 30% at 40% 95%, rgba(95, 208, 189, 0.1), transparent 70%);
   animation: ambient-drift 48s ease-in-out infinite alternate;
 }
 
@@ -116,7 +123,7 @@ p {
 
 a {
   color: var(--primary);
-  text-decoration-color: rgba(35, 113, 106, 0.35);
+  text-decoration-color: rgba(95, 208, 189, 0.4);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
   transition: color var(--dur-fast) var(--ease), text-decoration-color var(--dur-fast) var(--ease);
@@ -181,7 +188,7 @@ img {
   flex: none;
   width: 2.5rem;
   height: 2.5rem;
-  color: var(--teal);
+  color: var(--primary);
 }
 
 .wordmark {
@@ -246,7 +253,7 @@ img {
   }
 }
 
-/* Navigation bar: transparent at the top of the page, a frosted warm-white bar once scrolled. */
+/* Navigation bar: transparent at the top of the page, a frosted navy bar once scrolled. */
 
 .scroll-sentinel {
   position: absolute;
@@ -265,9 +272,9 @@ img {
 }
 
 .site-header.is-scrolled {
-  background: rgba(248, 250, 247, 0.86);
-  box-shadow: 0 1px 0 var(--border), 0 12px 24px -20px rgba(20, 45, 56, 0.35);
-  backdrop-filter: blur(12px);
+  background: rgba(10, 21, 32, 0.72);
+  box-shadow: 0 1px 0 var(--glass-border), 0 12px 32px -20px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(16px) saturate(140%);
 }
 
 .nav-inner {
@@ -363,7 +370,7 @@ img {
 }
 
 .nav-cta:hover {
-  color: #ffffff;
+  color: var(--on-primary);
 }
 
 .nav-toggle {
@@ -424,10 +431,11 @@ img {
     right: var(--space);
     flex-direction: column;
     padding: 0.5rem;
-    border: 1px solid var(--border);
+    border: 1px solid var(--glass-border);
     border-radius: var(--radius-panel);
-    background: var(--surface);
+    background: var(--glass-strong);
     box-shadow: var(--shadow-raised);
+    backdrop-filter: blur(16px);
     opacity: 0;
     visibility: hidden;
     translate: 0 -8px;
@@ -528,7 +536,7 @@ img {
 }
 
 .hero-actions .button:hover {
-  color: #ffffff;
+  color: var(--on-primary);
 }
 
 .hero-link {
@@ -608,8 +616,9 @@ img {
   background: linear-gradient(160deg, #18374a, var(--navy) 45%, var(--navy-deep));
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 40px 64px -32px rgba(16, 38, 48, 0.6),
-    0 12px 24px -12px rgba(16, 38, 48, 0.3);
+    0 0 56px -12px rgba(95, 208, 189, 0.3),
+    0 40px 64px -32px rgba(0, 0, 0, 0.8),
+    0 12px 24px -12px rgba(0, 0, 0, 0.5);
   transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
   transition: transform 500ms var(--ease);
 }
@@ -800,6 +809,21 @@ img {
   animation-play-state: paused !important;
 }
 
+/* Running text: paragraphs that wrap are justified on both edges. Hyphenation keeps the word gaps
+   even on narrow screens; headings, labels, tables and the centred upload hint stay as they are. */
+.intro p,
+.evaluation-summary,
+.tech-details-body p,
+.limitations li,
+.disclaimer p,
+.note,
+.result-note p,
+.cam figcaption {
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
 /* Layout */
 
 .layout {
@@ -809,13 +833,16 @@ img {
   padding-bottom: 3rem;
 }
 
+/* Glass: translucent navy over the ambient light, a faintly lit hairline and a soft teal halo. */
 .card {
   position: relative;
   scroll-margin-top: 5.5rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), var(--glass-glow), var(--shadow);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
   padding: 1.25rem;
   min-width: 0;
   transition:
@@ -856,8 +883,8 @@ img {
 @media (hover: hover) and (min-width: 48rem) {
   .card:hover {
     transform: translateY(-3px);
-    box-shadow: var(--shadow-raised);
-    border-color: var(--border-hover);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 48px -10px rgba(95, 208, 189, 0.38), var(--shadow-raised);
+    border-color: var(--glass-border-hover);
   }
 
   /* A long reading card only acknowledges the pointer; lifting it would feel like it is drifting. */
@@ -899,11 +926,11 @@ img {
   border: 1px solid var(--primary);
   border-radius: var(--radius-control);
   background: var(--primary);
-  color: #ffffff;
+  color: var(--on-primary);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 1px 2px rgba(20, 45, 56, 0.12);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
   transition:
     background-color var(--dur-fast) var(--ease),
     border-color var(--dur-fast) var(--ease),
@@ -915,17 +942,17 @@ img {
 .button:hover {
   background: var(--primary-hover);
   border-color: var(--primary-hover);
-  box-shadow: 0 6px 16px -8px rgba(31, 102, 95, 0.6);
+  box-shadow: 0 8px 24px -8px rgba(95, 208, 189, 0.55);
   transform: translateY(-1px);
 }
 
 .button:active {
   transform: scale(0.98);
-  box-shadow: 0 1px 2px rgba(20, 45, 56, 0.12);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
 .button-secondary {
-  background: var(--surface);
+  background: transparent;
   color: var(--primary);
 }
 
@@ -945,7 +972,7 @@ img {
   padding: 2rem 1rem 1.5rem;
   border: 1px dashed var(--teal-soft);
   border-radius: var(--radius-panel);
-  background: rgba(227, 241, 235, 0.5);
+  background: rgba(95, 208, 189, 0.04);
   transition:
     background-color var(--dur) var(--ease),
     border-color var(--dur) var(--ease),
@@ -972,7 +999,7 @@ img {
   border-color: var(--teal);
   border-style: solid;
   background: var(--primary-soft);
-  box-shadow: 0 0 0 4px rgba(46, 139, 130, 0.12);
+  box-shadow: 0 0 0 4px rgba(95, 208, 189, 0.14), 0 0 32px -8px rgba(95, 208, 189, 0.4);
 }
 
 .dropzone.is-dragover .dropzone-icon {
@@ -1155,13 +1182,19 @@ img {
 [data-band="1"] { --band-color: var(--band-1); }
 [data-band="2"] { --band-color: var(--band-2); }
 
+/* The observed rate sits outside the band block, so the whole result body inherits the tier colour. */
+#result-body:has(#band[data-band="0"]) { --band-color: var(--band-0); }
+#result-body:has(#band[data-band="1"]) { --band-color: var(--band-1); }
+#result-body:has(#band[data-band="2"]) { --band-color: var(--band-2); }
+
 .band {
   padding: 1rem 1.25rem;
   margin-bottom: 1rem;
   border: 1px solid var(--border);
   border-left: 4px solid var(--band-color);
   border-radius: var(--radius-control);
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow: -12px 0 32px -20px var(--band-color);
 }
 
 /* The three-segment meter is the one mark for a tier, in the result and in the tier table. */
@@ -1218,6 +1251,7 @@ img {
 }
 
 .observed strong {
+  color: var(--band-color);
   font-size: 1.125rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -1287,7 +1321,7 @@ img {
   overflow-x: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius-panel);
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.02);
 }
 
 table {
@@ -1334,7 +1368,13 @@ tbody tr {
 }
 
 tbody tr:hover {
-  background: var(--note-bg);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* The tier name carries its band colour in the table too, matching the result card. */
+#bands-table tbody th {
+  color: var(--band-color);
+  font-weight: 500;
 }
 
 tr.is-shipped th,
@@ -1349,8 +1389,8 @@ tr.is-shipped td {
   display: flex;
   gap: 1rem;
   align-items: flex-start;
-  background: var(--navy);
-  border-color: rgba(112, 185, 172, 0.28);
+  background: linear-gradient(135deg, rgba(95, 208, 189, 0.1), rgba(20, 38, 60, 0.55) 60%);
+  border-color: rgba(126, 224, 207, 0.28);
   color: var(--on-navy-muted);
 }
 
@@ -1389,9 +1429,9 @@ tr.is-shipped td {
 }
 
 .tech-details {
-  border: 1px solid var(--border);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-panel);
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.02);
 }
 
 .tech-details summary {
@@ -1429,7 +1469,7 @@ tr.is-shipped td {
 }
 
 .tech-details summary:hover {
-  background: var(--note-bg);
+  background: rgba(95, 208, 189, 0.06);
 }
 
 .tech-details-body {
@@ -1464,13 +1504,14 @@ tr.is-shipped td {
 }
 
 tr.is-shipped .tag {
-  background: #ffffff;
+  background: var(--bg);
 }
 
 /* Footer */
 
 .site-footer {
-  background: var(--navy-deep);
+  border-top: 1px solid var(--glass-border);
+  background: rgba(6, 13, 21, 0.8);
   color: var(--on-navy-faint);
   font-size: 0.875rem;
   padding: 2rem 0;
