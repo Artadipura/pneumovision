@@ -1,0 +1,13 @@
+{
+  "source": "Kermany, Zhang and Goldbaum (2018), Labeled Optical Coherence Tomography (OCT) and Chest X-Ray Images for Classification, Mendeley Data, CC BY 4.0",
+  "split": "test",
+  "processing": "Resized to 512 px wide (aspect ratio kept), grayscale JPEG, quality 85",
+  "samples": [
+    { "file": "IM-0070-0001.jpeg", "original": "chest_xray/test/NORMAL/IM-0070-0001.jpeg", "label": "NORMAL" },
+    { "file": "person113_bacteria_540.jpeg", "original": "chest_xray/test/PNEUMONIA/person113_bacteria_540.jpeg", "label": "PNEUMONIA" },
+    { "file": "IM-0103-0001.jpeg", "original": "chest_xray/test/NORMAL/IM-0103-0001.jpeg", "label": "NORMAL" },
+    { "file": "person154_bacteria_728.jpeg", "original": "chest_xray/test/PNEUMONIA/person154_bacteria_728.jpeg", "label": "PNEUMONIA" },
+    { "file": "NORMAL2-IM-0321-0001.jpeg", "original": "chest_xray/test/NORMAL/NORMAL2-IM-0321-0001.jpeg", "label": "NORMAL" },
+    { "file": "person1680_virus_2897.jpeg", "original": "chest_xray/test/PNEUMONIA/person1680_virus_2897.jpeg", "label": "PNEUMONIA" }
+  ]
+}

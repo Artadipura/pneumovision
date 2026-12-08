@@ -77,6 +77,24 @@ export const INFO_TEXT = {
   bandRow: (index, label) => `${index + 1}. ${label}`,
 };
 
+// The sample gallery and its verdict are in English (lang="en" in index.html).
+export const SAMPLE_TEXT = {
+  labels: { NORMAL: "Normal", PNEUMONIA: "Pneumonia" },
+  thumbAlt: (index) => `Chest X-ray sample ${index + 1}`,
+  actual: (label) => `Actual label: ${label}`,
+  outcome: {
+    NORMAL: {
+      true: "Correct. The model found no sign of pneumonia in this normal image.",
+      false: "Incorrect. The model flagged this normal image.",
+    },
+    PNEUMONIA: {
+      true: "Correct. The model flagged this pneumonia image.",
+      false: "Incorrect. The model missed the pneumonia in this image.",
+    },
+  },
+  loadFailed: "The sample image could not be loaded. Please try again.",
+};
+
 export const NAV_TEXT = {
   open: "Buka menu",
   close: "Tutup menu",

@@ -2,6 +2,23 @@
 
 PneumoVision is a research demo I built that sorts a pediatric chest X-ray (ages 1 to 5) into one of three risk bands and shows where the model looked. It is not a diagnostic tool, and the page says so under every result.
 
+## Demo
+
+You can upload your own frontal chest X-ray (JPEG or PNG, up to 4 MB), or click one of the six images under **Try a sample** if you don't have one at hand. A sample goes to the same `/api/predict` endpoint as an upload, and the result also shows its actual label and whether the model got it right. I count tiers 2 and 3 as flagging pneumonia, since tier 2 starts at the threshold picked for 98% sensitivity.
+
+The samples are three NORMAL and three PNEUMONIA images from the Kermany **test** split, so the model never trained on them. I resized them to 512 px wide JPEGs. Their original paths and labels are in `public/samples/samples.json`. I picked them on purpose to include one the model gets wrong: `person154_bacteria_728.jpeg` is pneumonia, but v2 puts it in the lowest tier. Without it the gallery would make the model look better than it is.
+
+| Sample | Actual label | v2 tier |
+|---|---|---|
+| IM-0070-0001 | Normal | tidak terlihat indikasi (correct) |
+| person113_bacteria_540 | Pneumonia | indikasi kuat (correct) |
+| IM-0103-0001 | Normal | tidak terlihat indikasi (correct) |
+| person154_bacteria_728 | Pneumonia | tidak terlihat indikasi (missed) |
+| NORMAL2-IM-0321-0001 | Normal | tidak terlihat indikasi (correct) |
+| person1680_virus_2897 | Pneumonia | indikasi kuat (correct) |
+
+Sample images are from Kermany et al., *Labeled Optical Coherence Tomography (OCT) and Chest X-Ray Images for Classification*, Mendeley Data, CC BY 4.0. PneumoVision is a screening aid, not a diagnosis.
+
 ## Why I built it
 
 Pneumonia is a leading cause of death in children under five, and reading chest X-rays depends on radiologists who are scarce outside large hospitals. Most public deep-learning demos on pediatric X-rays report near-perfect accuracy and say nothing about the shortcuts their models learn: image size, laterality markers, film borders. I wanted a demo that works end to end and is honest about where it fails.
@@ -11,7 +28,7 @@ Pneumonia is a leading cause of death in children under five, and reading chest 
 - I fine-tuned an ImageNet-pretrained ResNet18 (full fine-tune) in `notebooks/pneumovision.ipynb` on Kaggle, then exported it to ONNX. The training data is the Kermany, Zhang and Goldbaum (2018) pediatric chest X-ray set from a single hospital in Guangzhou.
 - The first version (v1) leaned on image edges and film labels. Masking the edges dropped its test ROC-AUC from 0.958 to 0.903. The shipped version (v2) only sees the central part of the image, and the share of its attention on the chest area went from 47% to 68%.
 - The backend is FastAPI on Vercel. It preprocesses the upload exactly as `api/artefacts/metadata.json` specifies, runs `pneumovision.onnx` on CPU with onnxruntime, maps the score to a band and returns a class activation map (CAM) overlay. No PyTorch at runtime. Uploads stay in memory and are never written to disk or logs.
-- The frontend is plain HTML, CSS and JavaScript in `public/`, with no build step. All UI text is in Bahasa Indonesia.
+- The frontend is plain HTML, CSS and JavaScript in `public/`, with no build step. The UI text is in Bahasa Indonesia, except the sample gallery, which is in English.
 - Instead of a probability, each result shows its band and how often images in that band were actually pneumonia on held-out data:
 
 | Band | Test images | Actually pneumonia |

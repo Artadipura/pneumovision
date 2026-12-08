@@ -1,7 +1,8 @@
 import { ApiError, getHealth, getModelInfo, predict } from "./api.js";
 import { showModelInfo, showModelInfoError } from "./info.js";
 import { getResultElements, showError, showIdle, showLoading, showResult } from "./render.js";
-import { TEXT } from "./text.js";
+import { fetchSample, getVerdictElements, loadSamples, markPicked, renderSamples, showVerdict } from "./samples.js";
+import { SAMPLE_TEXT, TEXT } from "./text.js";
 
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png"]);
 
@@ -11,12 +12,18 @@ const preview = document.getElementById("preview");
 const previewImage = document.getElementById("preview-img");
 const previewName = document.getElementById("preview-name");
 const result = getResultElements();
+const verdict = getVerdictElements();
+let sampleButtons = [];
 
 let previewUrl = null;
 let latestRequest = 0;
 
-async function analyse(file) {
+// `sample` is the samples.json entry when the file came from the gallery, so its label can be shown.
+async function analyse(file, sample = null) {
   // Some platforms report an empty type; the server is the authority on format, size and dimensions.
+  if (!sample) {
+    markPicked(sampleButtons);
+  }
   if (file.type && !ALLOWED_TYPES.has(file.type)) {
     showError(result, TEXT.unsupportedType);
     return;
@@ -28,6 +35,7 @@ async function analyse(file) {
   try {
     const prediction = await predict(file);
     if (requestId === latestRequest) {
+      showVerdict(verdict, sample, prediction.band_index);
       showResult(result, prediction, previewUrl);
     }
   } catch (error) {
@@ -51,8 +59,23 @@ function showPreview(file) {
   preview.hidden = false;
 }
 
+async function trySample(sample) {
+  let file;
+  try {
+    file = await fetchSample(sample);
+  } catch {
+    markPicked(sampleButtons);
+    showError(result, SAMPLE_TEXT.loadFailed);
+    return;
+  }
+  analyse(file, sample);
+}
+
 function setBusy(busy) {
   input.disabled = busy;
+  for (const button of sampleButtons) {
+    button.disabled = busy;
+  }
   dropzone.setAttribute("aria-busy", String(busy));
 }
 
@@ -86,6 +109,15 @@ window.addEventListener("dragover", (event) => event.preventDefault());
 window.addEventListener("drop", (event) => event.preventDefault());
 
 showIdle(result);
+loadSamples().then(
+  (samples) => {
+    if (samples.length) {
+      sampleButtons = renderSamples(document.getElementById("sample-list"), samples, trySample);
+      document.getElementById("samples").hidden = false;
+    }
+  },
+  () => {},
+);
 getModelInfo().then(showModelInfo, showModelInfoError);
 // A failed health check is not shown here: the upload flow reports server problems itself.
 getHealth().then(

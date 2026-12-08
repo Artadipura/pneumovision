@@ -242,6 +242,14 @@
         <p class="dropzone-alt">atau seret gambar ke kotak ini</p>
         <p class="hint" id="file-hint">JPEG atau PNG, maksimal 4 MB. Gunakan rontgen dada tampak depan dari anak usia 1 sampai 5 tahun. Gambar hanya diproses di memori dan tidak disimpan.</p>
       </div>
+      <!-- Filled from samples/samples.json by samples.js. It stays hidden if the list fails to load. -->
+      <div class="samples" id="samples" lang="en" aria-labelledby="samples-title" role="group" hidden>
+        <h3 id="samples-title">Try a sample</h3>
+        <p class="samples-intro">No X-ray at hand? Pick one from the test set, which the model never saw during training. Each one comes with its actual label, so you can see when the model gets it wrong.</p>
+        <ul class="sample-list" id="sample-list"></ul>
+        <p class="samples-credit">Sample images from Kermany et al., <cite>Labeled Optical Coherence Tomography (OCT) and Chest X-Ray Images for Classification</cite>, <a href="https://data.mendeley.com/datasets/rscbjbr9sj/2" rel="noopener">Mendeley Data</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener license">CC BY 4.0</a>.</p>
+        <p class="samples-credit">This is a screening aid, not a diagnosis.</p>
+      </div>
       <figure class="preview" id="preview" hidden>
         <img id="preview-img" alt="Pratinjau gambar yang dipilih" width="224" height="224">
         <figcaption id="preview-name"></figcaption>
@@ -265,6 +273,11 @@
           </div>
           <p class="band-level" id="band-level"></p>
           <p class="band-label" id="band-label"></p>
+        </div>
+        <div class="sample-verdict" id="sample-verdict" lang="en" hidden>
+          <p class="sample-actual" id="sample-actual"></p>
+          <p class="sample-outcome" id="sample-outcome"></p>
+          <p class="sample-rule">Tiers 2 and 3 count as flagging pneumonia.</p>
         </div>
         <p class="observed" id="observed-rate"></p>
         <p class="note">Angka ini menggambarkan kelompok gambar di data uji, bukan peluang pneumonia untuk gambar Anda.</p>

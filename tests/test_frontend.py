@@ -180,7 +180,8 @@ TEXT_COLOUR_PAIRS = [
     ("--band-1", "--surface"),
     ("--band-2", "--surface"),
 ]
-DENIAL_WORDS = ("bukan", "tidak")
+# "not" covers the English sample gallery.
+DENIAL_WORDS = ("bukan", "tidak", "not")
 
 
 def _css_tokens() -> dict[str, str]:
@@ -283,3 +284,30 @@ def test_upload_hint_matches_the_server_limit(page: Node) -> None:
 
     megabytes = DEFAULT_MAX_UPLOAD_BYTES // (1024 * 1024)
     assert f"maksimal {megabytes} MB" in by_id(page, "file-hint").full_text()
+
+
+SAMPLES_DIR = PUBLIC / "samples"
+
+
+def test_samples_are_test_split_images_with_both_labels() -> None:
+    manifest = json.loads((SAMPLES_DIR / "samples.json").read_text(encoding="utf-8"))
+    samples = manifest["samples"]
+    assert manifest["split"] == "test"
+    assert sorted(s["label"] for s in samples) == ["NORMAL"] * 3 + ["PNEUMONIA"] * 3
+    for sample in samples:
+        assert sample["original"] == f"chest_xray/test/{sample['label']}/{sample['file']}", "samples must come from the test split"
+        path = SAMPLES_DIR / sample["file"]
+        assert path.is_file() and path.read_bytes()[:3] == b"\xff\xd8\xff"
+        assert path.stat().st_size < 200 * 1024
+
+
+def test_sample_gallery_carries_attribution_and_screening_note(page: Node) -> None:
+    gallery = by_id(page, "samples")
+    assert gallery.attrs.get("lang") == "en"
+    assert by_id(page, "samples-title").full_text() == "Try a sample"
+    text = gallery.full_text()
+    assert "Kermany et al." in text and "CC BY 4.0" in text
+    assert "screening aid, not a diagnosis" in text
+    upload_card = by_id(page, "unggah")
+    assert any(n is upload_card for n in gallery.ancestors()), "the gallery sits in the upload card"
+    assert any(n is upload_card for n in by_id(page, "file-input").ancestors()), "uploading your own image stays"
